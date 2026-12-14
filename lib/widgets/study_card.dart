@@ -20,9 +20,7 @@ class StudyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: highlighted
-          ? const Color(0xFF7050D2)
-          : Colors.white,
+      color: highlighted ? const Color(0xFF7050D2) : Colors.white,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'screens/home_screen.dart';
 
 void main() {
@@ -16,9 +17,7 @@ class StudyNoteApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF6F3FF),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF7050D2),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF7050D2)),
       ),
       home: const HomeScreen(),
     );

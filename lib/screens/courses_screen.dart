@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 import '../models/course.dart';
+import 'course_detail_screen.dart';
 
 class CoursesScreen extends StatelessWidget {
   const CoursesScreen({super.key});
@@ -46,7 +48,14 @@ class CoursesScreen extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => openPage(context, course.name),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CourseDetailScreen(course: course),
+            ),
+          );
+        },
         child: Container(
           height: 96,
           padding: const EdgeInsets.all(16),
@@ -92,11 +101,7 @@ class CoursesScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SvgPicture.asset(
-                'assets/icons/arrow.svg',
-                width: 16,
-                height: 16,
-              ),
+              SvgPicture.asset('assets/icons/arrow.svg', width: 16, height: 16),
             ],
           ),
         ),
@@ -126,9 +131,7 @@ class CoursesScreen extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: selected
-                    ? FontWeight.bold
-                    : FontWeight.normal,
+                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                 color: selected
                     ? const Color(0xFF7050D2)
                     : const Color(0xFF827D95),
