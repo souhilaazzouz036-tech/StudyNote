@@ -1,99 +1,104 @@
-# StudyNote — Application de gestion des études
+# StudyNote — Gestion des études
 
 ## Informations générales
 
-- **Étudiante :** Souhila Azzouz
-- **Établissement :** Collège Boréal — Toronto
-- **Programme :** Technique des systèmes informatiques
-- **Cours :** Développement d'application
-- **Projet :** Projet final Flutter
-- **Année :** 2026
+| Information | Description |
+|---|---|
+| Étudiante | Souhila Azzouz |
+| Établissement | Collège Boréal — Toronto |
+| Programme | Technique des systèmes informatiques |
+| Cours | Développement d'application |
+| Projet | Projet final Flutter |
+| Année | 2026 |
 
 ## 1. Présentation du projet
 
-StudyNote est une application développée avec Flutter et Dart qui permet aux étudiants d'organiser leurs études, de gérer leurs tâches, de consulter leurs notes et de planifier leurs échéances.
+StudyNote est une application que j'ai développée avec Flutter et Dart pour faciliter l'organisation des études.
 
-L'application propose également un mode concentration permettant de réaliser des sessions d'étude de 25 minutes.
+Elle permet de gérer les cours, les travaux, les notes et les dates d'échéance dans une seule application. Elle propose également un mode concentration pour mieux organiser les périodes de révision.
 
-## 2. Objectifs
+J'ai réalisé cette application à partir de mon prototype Figma créé pendant l'atelier 3.
+
+## 2. Objectifs du projet
 
 - Faciliter l'organisation des études.
-- Centraliser les notes et les ressources pédagogiques.
-- Gérer les travaux et les dates limites.
-- Suivre la progression des tâches.
+- Centraliser les cours et les ressources pédagogiques.
+- Organiser les tâches et les dates limites.
+- Suivre la progression des travaux.
 - Améliorer la concentration pendant les révisions.
 - Conserver les données localement.
 
-## 3. Interfaces principales
+## 3. Interfaces de l'application
 
-L'application comprend sept interfaces principales :
+Mon application comprend sept interfaces principales.
 
 | Interface | Description |
 |---|---|
-| Accueil | Présentation et accès aux fonctionnalités |
-| Mes cours | Liste des matières |
-| Détail du cours | Accès aux ressources de chaque matière |
-| Tâches | Gestion des travaux et suivi de progression |
-| Calendrier | Consultation dynamique des échéances |
-| Notes et ressources | Gestion des notes et des liens PDF |
-| Mode concentration | Minuteur de 25 minutes |
+| Accueil | Accès aux différentes fonctionnalités de l'application |
+| Mes cours | Consultation des matières |
+| Détail du cours | Accès aux informations et aux ressources d'une matière |
+| Tâches | Gestion et suivi des travaux |
+| Calendrier | Consultation des dates d'échéance |
+| Notes et ressources | Gestion des notes et des documents pédagogiques |
+| Mode concentration | Session de révision de 25 minutes |
 
-## 4. Fonctionnalités
+## 4. Fonctionnalités principales
 
 ### Gestion des tâches
 
 - Ajouter une tâche.
-- Modifier une tâche.
+- Modifier une tâche existante.
 - Supprimer une tâche avec confirmation.
 - Marquer une tâche comme terminée.
-- Sélectionner une matière et une date limite.
-- Afficher un compteur et une barre de progression.
-- Sauvegarder les tâches localement.
+- Associer une matière à une tâche.
+- Sélectionner une date limite.
+- Consulter le nombre de tâches terminées.
+- Suivre la progression des travaux.
 
-### Calendrier dynamique
+### Calendrier
 
-- Affichage mensuel.
-- Navigation entre les mois et les années.
-- Sélection d'une date.
-- Affichage des échéances.
-- Synchronisation automatique avec les tâches.
+- Afficher les jours du mois.
+- Naviguer entre les différents mois.
+- Sélectionner une date.
+- Afficher les travaux associés à une date.
+- Synchroniser automatiquement les échéances avec les tâches enregistrées.
 
 ### Notes et ressources
 
-- Ajouter une note.
-- Consulter une note.
-- Modifier une note.
+- Consulter les notes par matière.
+- Ajouter une nouvelle note.
+- Modifier le titre et le contenu d'une note.
 - Supprimer une note avec confirmation.
-- Organiser les notes par matière.
-- Sauvegarder les notes localement.
-- Ajouter, modifier et supprimer un lien PDF.
+- Consulter la date de création d'une note.
+- Ajouter, modifier et supprimer un lien vers un document PDF.
 - Ouvrir les documents pédagogiques dans le navigateur.
 
 ### Mode concentration
 
-- Minuteur de 25 minutes.
-- Démarrage du compte à rebours.
-- Mise en pause.
-- Reprise de la session.
-- Réinitialisation du minuteur.
-- Barre de progression.
-- Message de fin de session.
+- Démarrer une session de 25 minutes.
+- Mettre le minuteur en pause.
+- Reprendre une session.
+- Réinitialiser le minuteur.
+- Suivre la progression de la session.
+- Afficher un message à la fin de la session.
 
 ## 5. Technologies utilisées
 
-- Flutter
-- Dart
-- Figma
-- Visual Studio Code
-- Git
-- GitHub
-- SharedPreferences
-- Flutter SVG
-- URL Launcher
+| Technologie | Utilisation |
+|---|---|
+| Flutter | Développement de l'application |
+| Dart | Langage de programmation |
+| Figma | Conception du prototype |
+| Visual Studio Code | Environnement de développement |
+| Git | Gestion des versions |
+| GitHub | Publication du projet |
+| SharedPreferences | Sauvegarde locale des données |
+| Flutter SVG | Affichage des icônes |
+| URL Launcher | Ouverture des ressources PDF |
 
 ## 6. Architecture du projet
 
-Le projet utilise une architecture modulaire afin de séparer les modèles, les interfaces, les services et les composants réutilisables.
+J'ai organisé mon projet en plusieurs dossiers afin de séparer les interfaces, les modèles, les services et les composants réutilisables.
 
 ```text
 lib/
@@ -101,6 +106,7 @@ lib/
 │   ├── course.dart
 │   ├── task.dart
 │   └── note.dart
+│
 ├── screens/
 │   ├── home_screen.dart
 │   ├── courses_screen.dart
@@ -111,11 +117,14 @@ lib/
 │   ├── notes_screen.dart
 │   ├── note_form_screen.dart
 │   └── focus_screen.dart
+│
 ├── services/
 │   ├── task_service.dart
 │   └── note_service.dart
+│
 ├── widgets/
 │   └── study_card.dart
+│
 └── main.dart
 
 assets/
@@ -123,19 +132,41 @@ assets/
 └── images/
 ```
 
+| Dossier | Rôle |
+|---|---|
+| models | Définition des objets utilisés dans l'application |
+| screens | Interfaces graphiques et navigation |
+| services | Gestion et sauvegarde des données |
+| widgets | Composants graphiques réutilisables |
+| assets | Images et icônes de l'application |
+
 ## 7. Gestion des données
 
-Les tâches, les notes et les liens vers les documents PDF sont sauvegardés localement avec SharedPreferences.
+J'ai utilisé SharedPreferences pour enregistrer localement les données de mon application.
 
-Les objets sont convertis au format JSON pour faciliter leur enregistrement et leur récupération.
+Les tâches et les notes sont converties au format JSON afin de permettre leur sauvegarde et leur récupération.
 
-Le calendrier se synchronise automatiquement avec les modifications apportées aux tâches.
+Les liens vers les ressources PDF sont également enregistrés pour chaque matière.
 
-## 8. Prototype Figma
+Le calendrier récupère les dates limites des tâches et se met automatiquement à jour lorsque les données sont modifiées.
 
-L'interface graphique de StudyNote est basée sur le prototype réalisé dans le cadre de l'atelier 3.
+## 8. Conception graphique
 
-[Consulter le prototype Figma](https://www.figma.com/design/WwDFwykDDuKw0QDatvnug1/Atelier-3---Cr%C3%A9ation-d%E2%80%99un-prototype-d%E2%80%99application?m=dev&t=SbS4vFHkqikI514e-1)
+J'ai conçu les interfaces de StudyNote avec Figma avant de commencer le développement avec Flutter.
+
+J'ai choisi des couleurs violettes, des cartes arrondies et une navigation simple afin de rendre l'application agréable et facile à utiliser.
+
+| Élément | Couleur |
+|---|---|
+| Couleur principale | #7050D2 |
+| Arrière-plan | #F6F3FF |
+| Texte principal | #19162C |
+| Texte secondaire | #827D95 |
+| Cartes | #FFFFFF |
+
+### Prototype Figma
+
+[Consulter mon prototype Figma](https://www.figma.com/design/WwDFwykDDuKw0QDatvnug1/Atelier-3---Cr%C3%A9ation-d%E2%80%99un-prototype-d%E2%80%99application?m=dev&t=SbS4vFHkqikI514e-1)
 
 ## 9. Installation et exécution
 
@@ -152,60 +183,83 @@ cd StudyNote
 flutter pub get
 ```
 
-### Exécuter sur Chrome
+### Exécution sur Google Chrome
 
 ```bash
 flutter run -d chrome --web-port=8080
 ```
 
-### Exécuter sur Windows
+### Exécution sur Windows
 
 ```bash
 flutter run -d windows
 ```
 
-### Exécuter sur Android
+### Exécution sur Android
 
-Connecter un appareil Android ou démarrer un émulateur, puis exécuter :
+Connecter un appareil Android ou démarrer un émulateur.
 
 ```bash
 flutter devices
 flutter run
 ```
 
-## 10. Tests
+## 10. Tests de l'application
 
-| Plateforme | Statut |
+Pendant le développement, j'ai effectué plusieurs tests sur Google Chrome afin de vérifier le fonctionnement des interfaces et des fonctionnalités.
+
+| Fonctionnalité testée | Résultat observé |
 |---|---|
-| Web — Google Chrome | Tests fonctionnels réalisés |
-| Android | À valider |
-| Windows | À valider |
+| Navigation | Affichage des différentes interfaces |
+| Gestion des tâches | Affichage des tâches et suivi de progression |
+| Calendrier | Affichage des échéances associées aux tâches |
+| Consultation des notes | Affichage du titre et du contenu |
+| Ajout des notes | Affichage des nouvelles notes dans la liste |
+| Validation du formulaire | Refus des champs obligatoires vides |
+| Ressources PDF | Ouverture du document dans le navigateur |
+| Mode concentration | Démarrage et mise en pause du minuteur |
+
+Grâce à Flutter, l'application est conçue pour être exécutée sur plusieurs plateformes, notamment Web, Android et Windows.
 
 ## 11. Gestion des versions
 
-Git et GitHub ont été utilisés pour assurer le suivi du développement.
+J'ai utilisé Git pour enregistrer les différentes étapes du développement de mon application.
 
-Les fonctionnalités ont été développées progressivement avec des commits distincts pour conserver l'historique du projet.
+Chaque fonctionnalité importante a fait l'objet d'un commit distinct avec un message descriptif.
+
+L'historique des commits permet de suivre l'évolution du projet depuis son initialisation jusqu'à l'intégration des différentes fonctionnalités.
+
+### Dépôt GitHub
+
+[Consulter mon projet StudyNote](https://github.com/souhilaazzouz036-tech/StudyNote)
 
 ## 12. Difficultés rencontrées
 
-- Configuration de l'environnement Flutter.
-- Gestion des conflits d'enregistrement dans VS Code.
-- Configuration du mode développeur de Windows.
-- Gestion du stockage local.
-- Synchronisation automatique du calendrier.
-- Gestion du port de développement Web.
-- Intégration des ressources PDF.
+Pendant la réalisation de mon projet, j'ai rencontré plusieurs difficultés techniques.
+
+| Difficulté | Solution apportée |
+|---|---|
+| Problème avec le dossier OneDrive | Déplacement du projet vers un dossier local |
+| Conflits d'enregistrement | Vérification et enregistrement des fichiers dans VS Code |
+| Installation des plugins | Activation du mode développeur de Windows |
+| Perte des données après redémarrage | Utilisation de SharedPreferences |
+| Actualisation du calendrier | Synchronisation des tâches avec ChangeNotifier |
+| Port 8080 déjà utilisé | Arrêt de l'ancien processus Flutter |
+| Ouverture des documents PDF | Intégration du package URL Launcher |
+
+Ces difficultés m'ont permis de mieux comprendre le fonctionnement de Flutter, la gestion des données et la résolution des problèmes techniques.
 
 ## 13. Conclusion
 
-StudyNote est une application conçue pour faciliter l'organisation et la gestion des études.
+La réalisation de StudyNote m'a permis de mettre en pratique les connaissances acquises pendant mon cours de développement d'application.
 
-Ce projet m'a permis de mettre en pratique mes connaissances en développement Flutter, en programmation Dart, en conception d'interfaces, en gestion des données et en gestion des versions avec Git et GitHub.
+J'ai pu travailler sur la conception graphique, la programmation avec Dart, la navigation entre les interfaces, les formulaires, la sauvegarde des données et la gestion des versions avec Git.
 
-## Auteur
+Cette application représente une solution pratique pour organiser les études, gérer les travaux et améliorer les habitudes de révision.
 
-**Souhila Azzouz**
+---
+
+**Réalisé par Souhila Azzouz**
 
 Collège Boréal — Toronto, Canada
 
