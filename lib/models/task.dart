@@ -12,4 +12,24 @@ class Task {
     required this.dueDate,
     this.isCompleted = false,
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'course': course,
+      'dueDate': dueDate.toIso8601String(),
+      'isCompleted': isCompleted,
+    };
+  }
+
+  factory Task.fromJson(Map<String, dynamic> json) {
+    return Task(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      course: json['course'] as String,
+      dueDate: DateTime.parse(json['dueDate'] as String),
+      isCompleted: json['isCompleted'] as bool,
+    );
+  }
 }

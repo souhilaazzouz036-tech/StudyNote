@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../models/task.dart';
+import '../services/task_service.dart';
 import 'courses_screen.dart';
 import 'task_form_screen.dart';
 
@@ -12,31 +13,110 @@ class TasksScreen extends StatefulWidget {
 }
 
 class _TasksScreenState extends State<TasksScreen> {
-  static final List<Task> tasks = [
-    Task(
-      id: '1',
-      title: 'SQL — exercices',
-      course: 'Base de données',
-      dueDate: DateTime(2026, 10, 10),
-    ),
-    Task(
-      id: '2',
-      title: 'Réseaux — laboratoire',
-      course: 'Réseaux',
-      dueDate: DateTime(2026, 10, 12),
-    ),
-    Task(
-      id: '3',
-      title: 'Linux — quiz',
-      course: 'Linux',
-      dueDate: DateTime(2026, 10, 15),
-    ),
-  ];
+  final TaskService taskService = TaskService();
 
-  void toggleTask(Task task) {
+  List<Task> tasks = [];
+  bool isLoading = true;
+  bool isSaving = false;
+  bool hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadTasks();
+  }
+
+  Future<void> loadTasks() async {
     setState(() {
-      task.isCompleted = !task.isCompleted;
+      isLoading = true;
+      hasError = false;
     });
+
+    try {
+      final savedTasks = await taskService.loadTasks();
+
+      if (!mounted) return;
+
+      setState(() {
+        tasks = savedTasks;
+        isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+        hasError = true;
+      });
+    }
+  }
+
+  void showMessage(String message, {bool error = false}) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error
+            ? const Color(0xFFDC2626)
+            : const Color(0xFF7050D2),
+      ),
+    );
+  }
+
+  Future<void> updateTasks(
+    List<Task> updatedTasks,
+    String message,
+  ) async {
+    if (isSaving) return;
+
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      await taskService.saveTasks(updatedTasks);
+
+      if (!mounted) return;
+
+      setState(() {
+        tasks = updatedTasks;
+      });
+
+      showMessage(message);
+    } catch (error) {
+      showMessage(
+        'Impossible de sauvegarder les tâches.',
+        error: true,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
+  }
+
+  Future<void> toggleTask(Task task) async {
+    final updatedTasks = tasks.map((item) {
+      if (item.id == task.id) {
+        return Task(
+          id: item.id,
+          title: item.title,
+          course: item.course,
+          dueDate: item.dueDate,
+          isCompleted: !item.isCompleted,
+        );
+      }
+
+      return item;
+    }).toList();
+
+    await updateTasks(
+      updatedTasks,
+      'Statut de la tâche enregistré.',
+    );
   }
 
   Future<void> addTask() async {
@@ -48,15 +128,9 @@ class _TasksScreenState extends State<TasksScreen> {
     );
 
     if (newTask != null && mounted) {
-      setState(() {
-        tasks.add(newTask);
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tâche ajoutée avec succès !'),
-          backgroundColor: Color(0xFF7050D2),
-        ),
+      await updateTasks(
+        [...tasks, newTask],
+        'Tâche ajoutée avec succès !',
       );
     }
   }
@@ -70,23 +144,15 @@ class _TasksScreenState extends State<TasksScreen> {
     );
 
     if (updatedTask != null && mounted) {
-      final index = tasks.indexWhere(
-        (item) => item.id == updatedTask.id,
-      );
+      final updatedTasks = tasks.map((item) {
+        return item.id == updatedTask.id
+            ? updatedTask
+            : item;
+      }).toList();
 
-      if (index == -1) {
-        return;
-      }
-
-      setState(() {
-        tasks[index] = updatedTask;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tâche modifiée avec succès !'),
-          backgroundColor: Color(0xFF7050D2),
-        ),
+      await updateTasks(
+        updatedTasks,
+        'Tâche modifiée avec succès !',
       );
     }
   }
@@ -133,15 +199,13 @@ class _TasksScreenState extends State<TasksScreen> {
     );
 
     if (confirmed == true && mounted) {
-      setState(() {
-        tasks.removeWhere((item) => item.id == task.id);
-      });
+      final updatedTasks = tasks.where((item) {
+        return item.id != task.id;
+      }).toList();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tâche supprimée avec succès !'),
-          backgroundColor: Color(0xFF7050D2),
-        ),
+      await updateTasks(
+        updatedTasks,
+        'Tâche supprimée avec succès !',
       );
     }
   }
@@ -173,7 +237,9 @@ class _TasksScreenState extends State<TasksScreen> {
             Expanded(
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => toggleTask(task),
+                onTap: isSaving
+                    ? null
+                    : () => toggleTask(task),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 4,
@@ -213,7 +279,9 @@ class _TasksScreenState extends State<TasksScreen> {
               ),
             ),
             IconButton(
-              onPressed: () => editTask(task),
+              onPressed: isSaving
+                  ? null
+                  : () => editTask(task),
               tooltip: 'Modifier la tâche',
               icon: const Icon(
                 Icons.edit,
@@ -222,7 +290,9 @@ class _TasksScreenState extends State<TasksScreen> {
               ),
             ),
             IconButton(
-              onPressed: () => deleteTask(task),
+              onPressed: isSaving
+                  ? null
+                  : () => deleteTask(task),
               tooltip: 'Supprimer la tâche',
               icon: const Icon(
                 Icons.delete_outline,
@@ -242,7 +312,7 @@ class _TasksScreenState extends State<TasksScreen> {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: addTask,
+        onTap: isSaving ? null : addTask,
         child: Container(
           height: 62,
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -315,7 +385,7 @@ class _TasksScreenState extends State<TasksScreen> {
   }) {
     return Expanded(
       child: InkWell(
-        onTap: onTap,
+        onTap: isSaving ? null : onTap,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -345,6 +415,10 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final completed = tasks.where((task) {
+      return task.isCompleted;
+    }).length;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF6F3FF),
       body: SafeArea(
@@ -398,19 +472,67 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        if (tasks.isEmpty) ...[
-                          emptyTasks(),
-                          const SizedBox(height: 14),
-                        ],
-                        ...tasks.map(
-                          (task) => Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: 14,
+                        if (isLoading)
+                          const Center(
+                            child: CircularProgressIndicator(
+                              color: Color(0xFF7050D2),
                             ),
-                            child: taskCard(task),
+                          )
+                        else if (hasError)
+                          Column(
+                            children: [
+                              const Text(
+                                'Impossible de charger les tâches.',
+                              ),
+                              TextButton(
+                                onPressed: loadTasks,
+                                child: const Text('Réessayer'),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          Text(
+                            '$completed/${tasks.length} tâches terminées',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF7050D2),
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        addTaskButton(),
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: LinearProgressIndicator(
+                              minHeight: 8,
+                              value: tasks.isEmpty
+                                  ? 0.0
+                                  : completed / tasks.length,
+                              color: const Color(0xFF7050D2),
+                              backgroundColor:
+                                  const Color(0xFFE3DBFA),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          if (tasks.isEmpty) ...[
+                            emptyTasks(),
+                            const SizedBox(height: 14),
+                          ],
+                          ...tasks.map(
+                            (task) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: 14,
+                              ),
+                              child: taskCard(task),
+                            ),
+                          ),
+                          addTaskButton(),
+                          if (isSaving) ...[
+                            const SizedBox(height: 14),
+                            const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          ],
+                        ],
                       ],
                     ),
                   ),
