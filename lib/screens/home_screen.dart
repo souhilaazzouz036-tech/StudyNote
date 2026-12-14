@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../widgets/study_card.dart';
 import 'courses_screen.dart';
+import 'tasks_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -14,6 +15,10 @@ class HomeScreen extends StatelessWidget {
         builder: (context) {
           if (title == 'Mes cours') {
             return const CoursesScreen();
+          }
+
+          if (title == 'Tâches') {
+            return const TasksScreen();
           }
 
           return Scaffold(

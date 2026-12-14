@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models/course.dart';
+import 'tasks_screen.dart';
 
 class CourseDetailScreen extends StatelessWidget {
   final Course course;
@@ -12,10 +13,16 @@ class CourseDetailScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: Text(title)),
-          body: Center(child: Text(course.name)),
-        ),
+        builder: (context) {
+          if (title == 'Tâches') {
+            return const TasksScreen();
+          }
+
+          return Scaffold(
+            appBar: AppBar(title: Text(title)),
+            body: Center(child: Text(course.name)),
+          );
+        },
       ),
     );
   }
