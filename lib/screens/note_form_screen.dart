@@ -4,10 +4,12 @@ import '../models/note.dart';
 
 class NoteFormScreen extends StatefulWidget {
   final Course course;
+  final Note? note;
 
   const NoteFormScreen({
     super.key,
     required this.course,
+    this.note,
   });
 
   @override
@@ -23,17 +25,30 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
   static const dark = Color(0xFF19162C);
   static const grey = Color(0xFF827D95);
 
+  bool get isEditing => widget.note != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.note != null) {
+      _titleController.text = widget.note!.title;
+      _contentController.text = widget.note!.content;
+    }
+  }
+
   void saveNote() {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
     final note = Note(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: widget.note?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       content: _contentController.text.trim(),
       course: widget.course.name,
-      createdAt: DateTime.now(),
+      createdAt: widget.note?.createdAt ?? DateTime.now(),
     );
 
     Navigator.pop(context, note);
@@ -52,9 +67,9 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
       backgroundColor: const Color(0xFFF6F3FF),
       appBar: AppBar(
         backgroundColor: const Color(0xFFF6F3FF),
-        title: const Text(
-          'Ajouter une note',
-          style: TextStyle(
+        title: Text(
+          isEditing ? 'Modifier une note' : 'Ajouter une note',
+          style: const TextStyle(
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -70,18 +85,22 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Nouvelle note',
-                      style: TextStyle(
+                    Text(
+                      isEditing
+                          ? 'Modifier la note'
+                          : 'Nouvelle note',
+                      style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
                         color: dark,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Enregistre les notions importantes de ton cours.',
-                      style: TextStyle(
+                    Text(
+                      isEditing
+                          ? 'Modifie les informations de ta note.'
+                          : 'Enregistre les notions importantes de ton cours.',
+                      style: const TextStyle(
                         fontSize: 14,
                         color: grey,
                       ),
@@ -169,9 +188,12 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
                             borderRadius: BorderRadius.circular(18),
                           ),
                         ),
-                        child: const Text(
-                          'Enregistrer la note',
-                          style: TextStyle(
+                        child: Text(
+                          isEditing
+                              ? 'Enregistrer les modifications'
+                              : 'Enregistrer la note',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),

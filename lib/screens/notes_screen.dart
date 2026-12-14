@@ -23,6 +23,7 @@ class _NotesScreenState extends State<NotesScreen> {
   static const purple = Color(0xFF7050D2);
   static const dark = Color(0xFF19162C);
   static const grey = Color(0xFF827D95);
+  static const red = Color(0xFFDC2626);
 
   static final List<Note> notes = [
     Note(
@@ -96,6 +97,17 @@ class _NotesScreenState extends State<NotesScreen> {
     }).toList();
   }
 
+  void showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: purple,
+      ),
+    );
+  }
+
   Future<void> addNote() async {
     final newNote = await Navigator.push<Note>(
       context,
@@ -111,12 +123,85 @@ class _NotesScreenState extends State<NotesScreen> {
         notes.add(newNote);
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Note ajoutée avec succès !'),
-          backgroundColor: purple,
+      showMessage('Note ajoutée avec succès !');
+    }
+  }
+
+  Future<void> editNote(Note note) async {
+    final updatedNote = await Navigator.push<Note>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => NoteFormScreen(
+          course: widget.course,
+          note: note,
         ),
+      ),
+    );
+
+    if (updatedNote != null && mounted) {
+      final index = notes.indexWhere(
+        (item) => item.id == updatedNote.id,
       );
+
+      if (index == -1) return;
+
+      setState(() {
+        notes[index] = updatedNote;
+      });
+
+      showMessage('Note modifiée avec succès !');
+    }
+  }
+
+  Future<void> deleteNote(Note note) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Supprimer la note ?',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: dark,
+            ),
+          ),
+          content: Text(
+            'Voulez-vous vraiment supprimer "${note.title}" ?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Annuler'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: red,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Supprimer'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && mounted) {
+      setState(() {
+        notes.removeWhere(
+          (item) => item.id == note.id,
+        );
+      });
+
+      showMessage('Note supprimée avec succès !');
     }
   }
 
@@ -183,13 +268,8 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   void showResourceMessage() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Aucun document PDF associé pour le moment.',
-        ),
-        backgroundColor: purple,
-      ),
+    showMessage(
+      'Aucun document PDF associé pour le moment.',
     );
   }
 
@@ -201,6 +281,112 @@ class _NotesScreenState extends State<NotesScreen> {
     navigator.push(
       MaterialPageRoute(
         builder: (context) => screen,
+      ),
+    );
+  }
+
+  Widget noteCard(Note note) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 62),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 8,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => showNote(note),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      SvgPicture.asset(
+                        'assets/icons/document.svg',
+                        width: 24,
+                        height: 24,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          note.title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: dark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: () => editNote(note),
+              tooltip: 'Modifier la note',
+              icon: const Icon(
+                Icons.edit,
+                color: purple,
+                size: 22,
+              ),
+            ),
+            IconButton(
+              onPressed: () => deleteNote(note),
+              tooltip: 'Supprimer la note',
+              icon: const Icon(
+                Icons.delete_outline,
+                color: red,
+                size: 22,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget emptyNotes() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.note_alt_outlined,
+            color: purple,
+            size: 48,
+          ),
+          SizedBox(height: 12),
+          Text(
+            'Aucune note disponible',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: dark,
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Ajoute une note pour commencer à réviser.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: grey,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -347,24 +533,16 @@ class _NotesScreenState extends State<NotesScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        if (courseNotes.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 14),
-                            child: Text(
-                              'Aucune note pour cette matière.',
-                              style: TextStyle(color: grey),
-                            ),
-                          ),
+                        if (courseNotes.isEmpty) ...[
+                          emptyNotes(),
+                          const SizedBox(height: 14),
+                        ],
                         ...courseNotes.map(
                           (note) => Padding(
                             padding: const EdgeInsets.only(
                               bottom: 14,
                             ),
-                            child: resourceCard(
-                              title: note.title,
-                              iconName: 'document',
-                              onTap: () => showNote(note),
-                            ),
+                            child: noteCard(note),
                           ),
                         ),
                         resourceCard(
