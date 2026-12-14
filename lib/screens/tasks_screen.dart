@@ -91,6 +91,61 @@ class _TasksScreenState extends State<TasksScreen> {
     }
   }
 
+  Future<void> deleteTask(Task task) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Supprimer la tâche ?',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF19162C),
+            ),
+          ),
+          content: Text(
+            'Voulez-vous vraiment supprimer "${task.title}" ?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Annuler'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFDC2626),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Supprimer'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && mounted) {
+      setState(() {
+        tasks.removeWhere((item) => item.id == task.id);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tâche supprimée avec succès !'),
+          backgroundColor: Color(0xFF7050D2),
+        ),
+      );
+    }
+  }
+
   void openPage(BuildContext context, String title) {
     Navigator.push(
       context,
@@ -163,7 +218,16 @@ class _TasksScreenState extends State<TasksScreen> {
               icon: const Icon(
                 Icons.edit,
                 color: Color(0xFF7050D2),
-                size: 24,
+                size: 22,
+              ),
+            ),
+            IconButton(
+              onPressed: () => deleteTask(task),
+              tooltip: 'Supprimer la tâche',
+              icon: const Icon(
+                Icons.delete_outline,
+                color: Color(0xFFDC2626),
+                size: 22,
               ),
             ),
           ],
@@ -201,6 +265,44 @@ class _TasksScreenState extends State<TasksScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget emptyTasks() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.task_alt,
+            size: 48,
+            color: Color(0xFF7050D2),
+          ),
+          SizedBox(height: 12),
+          Text(
+            'Aucune tâche',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF19162C),
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Ajoute une tâche pour organiser tes travaux.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xFF827D95),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -296,6 +398,10 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
+                        if (tasks.isEmpty) ...[
+                          emptyTasks(),
+                          const SizedBox(height: 14),
+                        ],
                         ...tasks.map(
                           (task) => Padding(
                             padding: const EdgeInsets.only(
