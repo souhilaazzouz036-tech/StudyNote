@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models/task.dart';
 import 'courses_screen.dart';
+import 'task_form_screen.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -37,6 +38,26 @@ class _TasksScreenState extends State<TasksScreen> {
     setState(() {
       task.isCompleted = !task.isCompleted;
     });
+  }
+
+  Future<void> addTask() async {
+    final newTask = await Navigator.push<Task>(
+      context,
+      MaterialPageRoute(builder: (context) => const TaskFormScreen()),
+    );
+
+    if (newTask != null && mounted) {
+      setState(() {
+        tasks.add(newTask);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tâche ajoutée avec succès !'),
+          backgroundColor: Color(0xFF7050D2),
+        ),
+      );
+    }
   }
 
   void openPage(BuildContext context, String title) {
@@ -102,11 +123,7 @@ class _TasksScreenState extends State<TasksScreen> {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Formulaire à venir')));
-        },
+        onTap: addTask,
         child: Container(
           height: 62,
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -247,10 +264,11 @@ class _TasksScreenState extends State<TasksScreen> {
                         ),
                       ),
                       navItem('Cours', 'nav_courses', () {
-                        Navigator.popUntil(context, (route) => route.isFirst);
+                        final navigator = Navigator.of(context);
 
-                        Navigator.push(
-                          context,
+                        navigator.popUntil((route) => route.isFirst);
+
+                        navigator.push(
                           MaterialPageRoute(
                             builder: (context) => const CoursesScreen(),
                           ),
