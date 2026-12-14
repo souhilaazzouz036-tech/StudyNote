@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../models/course.dart';
 import 'tasks_screen.dart';
 import 'calendar_screen.dart';
+import 'notes_screen.dart';
 
 class CourseDetailScreen extends StatelessWidget {
   final Course course;
@@ -23,6 +24,10 @@ class CourseDetailScreen extends StatelessWidget {
 
           if (title == 'Calendrier') {
             return const CalendarScreen();
+          }
+
+          if (title == 'Notes et ressources') {
+            return NotesScreen(course: course);
           }
 
           return Scaffold(
@@ -62,8 +67,10 @@ class CourseDetailScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment:
+                      MainAxisAlignment.center,
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
@@ -136,14 +143,17 @@ class CourseDetailScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
+            constraints: const BoxConstraints(
+              maxWidth: 390,
+            ),
             child: Column(
               children: [
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
                       children: [
                         SizedBox(
                           height: 34,
@@ -243,7 +253,8 @@ class CourseDetailScreen extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius:
+                        BorderRadius.circular(18),
                   ),
                   child: Row(
                     children: [
@@ -264,12 +275,18 @@ class CourseDetailScreen extends StatelessWidget {
                       navItem(
                         'Tâches',
                         'nav_tasks',
-                        () => openPage(context, 'Tâches'),
+                        () => openPage(
+                          context,
+                          'Tâches',
+                        ),
                       ),
                       navItem(
                         'Calend.',
                         'nav_calendar',
-                        () => openPage(context, 'Calendrier'),
+                        () => openPage(
+                          context,
+                          'Calendrier',
+                        ),
                       ),
                     ],
                   ),
