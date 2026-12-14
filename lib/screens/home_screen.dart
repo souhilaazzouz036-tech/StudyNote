@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/study_card.dart';
+import 'courses_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -9,10 +10,16 @@ class HomeScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: Text(title)),
-          body: Center(child: Text(title)),
-        ),
+        builder: (context) {
+          if (title == 'Mes cours') {
+            return const CoursesScreen();
+          }
+
+          return Scaffold(
+            appBar: AppBar(title: Text(title)),
+            body: Center(child: Text(title)),
+          );
+        },
       ),
     );
   }
@@ -131,7 +138,8 @@ class HomeScreen extends StatelessWidget {
                           subtitle: 'Voir mes matières',
                           iconName: 'courses',
                           onTap: () => openPage(
-                            context, 'Mes cours',
+                            context,
+                            'Mes cours',
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -140,7 +148,8 @@ class HomeScreen extends StatelessWidget {
                           subtitle: '3 travaux à organiser',
                           iconName: 'tasks',
                           onTap: () => openPage(
-                            context, 'Tâches',
+                            context,
+                            'Tâches',
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -149,7 +158,8 @@ class HomeScreen extends StatelessWidget {
                           subtitle: 'Mes dates importantes',
                           iconName: 'calendar',
                           onTap: () => openPage(
-                            context, 'Calendrier',
+                            context,
+                            'Calendrier',
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -159,7 +169,8 @@ class HomeScreen extends StatelessWidget {
                           iconName: 'focus',
                           highlighted: true,
                           onTap: () => openPage(
-                            context, 'Mode concentration',
+                            context,
+                            'Mode concentration',
                           ),
                         ),
                       ],
@@ -168,7 +179,9 @@ class HomeScreen extends StatelessWidget {
                 ),
                 Container(
                   height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
