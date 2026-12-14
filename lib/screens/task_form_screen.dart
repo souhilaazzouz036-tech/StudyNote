@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-
 import '../models/task.dart';
 
 class TaskFormScreen extends StatefulWidget {
-  const TaskFormScreen({super.key});
+  final Task? task;
+
+  const TaskFormScreen({
+    super.key,
+    this.task,
+  });
 
   @override
   State<TaskFormScreen> createState() => _TaskFormScreenState();
@@ -22,6 +26,19 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     'Linux',
     'Windows Server',
   ];
+
+  bool get isEditing => widget.task != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.task != null) {
+      _titleController.text = widget.task!.title;
+      selectedCourse = widget.task!.course;
+      selectedDate = widget.task!.dueDate;
+    }
+  }
 
   String formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
@@ -49,16 +66,20 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
     if (selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Veuillez sélectionner une date limite.')),
+        const SnackBar(
+          content: Text('Veuillez sélectionner une date limite.'),
+        ),
       );
       return;
     }
 
     final task = Task(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: widget.task?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       course: selectedCourse,
       dueDate: selectedDate!,
+      isCompleted: widget.task?.isCompleted ?? false,
     );
 
     Navigator.pop(context, task);
@@ -76,9 +97,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       backgroundColor: const Color(0xFFF6F3FF),
       appBar: AppBar(
         backgroundColor: const Color(0xFFF6F3FF),
-        title: const Text(
-          'Ajouter une tâche',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          isEditing ? 'Modifier une tâche' : 'Ajouter une tâche',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -92,18 +115,25 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Nouvelle tâche',
-                      style: TextStyle(
+                    Text(
+                      isEditing
+                          ? 'Modifier la tâche'
+                          : 'Nouvelle tâche',
+                      style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF19162C),
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Organise tes prochains travaux.',
-                      style: TextStyle(color: Color(0xFF827D95), fontSize: 14),
+                    Text(
+                      isEditing
+                          ? 'Modifie les informations de ta tâche.'
+                          : 'Organise tes prochains travaux.',
+                      style: const TextStyle(
+                        color: Color(0xFF827D95),
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     TextFormField(
@@ -192,9 +222,12 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                             borderRadius: BorderRadius.circular(18),
                           ),
                         ),
-                        child: const Text(
-                          'Enregistrer la tâche',
-                          style: TextStyle(
+                        child: Text(
+                          isEditing
+                              ? 'Enregistrer les modifications'
+                              : 'Enregistrer la tâche',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),

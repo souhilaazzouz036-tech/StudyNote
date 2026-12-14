@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import '../models/task.dart';
 import 'courses_screen.dart';
 import 'task_form_screen.dart';
@@ -43,7 +42,9 @@ class _TasksScreenState extends State<TasksScreen> {
   Future<void> addTask() async {
     final newTask = await Navigator.push<Task>(
       context,
-      MaterialPageRoute(builder: (context) => const TaskFormScreen()),
+      MaterialPageRoute(
+        builder: (context) => const TaskFormScreen(),
+      ),
     );
 
     if (newTask != null && mounted) {
@@ -54,6 +55,36 @@ class _TasksScreenState extends State<TasksScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Tâche ajoutée avec succès !'),
+          backgroundColor: Color(0xFF7050D2),
+        ),
+      );
+    }
+  }
+
+  Future<void> editTask(Task task) async {
+    final updatedTask = await Navigator.push<Task>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TaskFormScreen(task: task),
+      ),
+    );
+
+    if (updatedTask != null && mounted) {
+      final index = tasks.indexWhere(
+        (item) => item.id == updatedTask.id,
+      );
+
+      if (index == -1) {
+        return;
+      }
+
+      setState(() {
+        tasks[index] = updatedTask;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tâche modifiée avec succès !'),
           backgroundColor: Color(0xFF7050D2),
         ),
       );
@@ -76,42 +107,66 @@ class _TasksScreenState extends State<TasksScreen> {
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => toggleTask(task),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 62),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            children: [
-              if (task.isCompleted)
-                const Icon(
-                  Icons.check_box_rounded,
-                  color: Color(0xFF7050D2),
-                  size: 24,
-                )
-              else
-                SvgPicture.asset(
-                  'assets/icons/checkbox_empty.svg',
-                  width: 24,
-                  height: 24,
-                ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  task.title,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF19162C),
-                    decoration: task.isCompleted
-                        ? TextDecoration.lineThrough
-                        : TextDecoration.none,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 62),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 8,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => toggleTask(task),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      if (task.isCompleted)
+                        const Icon(
+                          Icons.check_box_rounded,
+                          color: Color(0xFF7050D2),
+                          size: 24,
+                        )
+                      else
+                        SvgPicture.asset(
+                          'assets/icons/checkbox_empty.svg',
+                          width: 24,
+                          height: 24,
+                        ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          task.title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF19162C),
+                            decoration: task.isCompleted
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+            IconButton(
+              onPressed: () => editTask(task),
+              tooltip: 'Modifier la tâche',
+              icon: const Icon(
+                Icons.edit,
+                color: Color(0xFF7050D2),
+                size: 24,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -129,7 +184,11 @@ class _TasksScreenState extends State<TasksScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              SvgPicture.asset('assets/icons/add.svg', width: 24, height: 24),
+              SvgPicture.asset(
+                'assets/icons/add.svg',
+                width: 24,
+                height: 24,
+              ),
               const SizedBox(width: 12),
               const Text(
                 'Ajouter une tâche',
@@ -168,7 +227,9 @@ class _TasksScreenState extends State<TasksScreen> {
               label,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                fontWeight: selected
+                    ? FontWeight.bold
+                    : FontWeight.normal,
                 color: selected
                     ? const Color(0xFF7050D2)
                     : const Color(0xFF827D95),
@@ -237,7 +298,9 @@ class _TasksScreenState extends State<TasksScreen> {
                         const SizedBox(height: 14),
                         ...tasks.map(
                           (task) => Padding(
-                            padding: const EdgeInsets.only(bottom: 14),
+                            padding: const EdgeInsets.only(
+                              bottom: 14,
+                            ),
                             child: taskCard(task),
                           ),
                         ),
@@ -248,7 +311,9 @@ class _TasksScreenState extends State<TasksScreen> {
                 ),
                 Container(
                   height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
@@ -263,17 +328,24 @@ class _TasksScreenState extends State<TasksScreen> {
                           (route) => route.isFirst,
                         ),
                       ),
-                      navItem('Cours', 'nav_courses', () {
-                        final navigator = Navigator.of(context);
+                      navItem(
+                        'Cours',
+                        'nav_courses',
+                        () {
+                          final navigator = Navigator.of(context);
 
-                        navigator.popUntil((route) => route.isFirst);
+                          navigator.popUntil(
+                            (route) => route.isFirst,
+                          );
 
-                        navigator.push(
-                          MaterialPageRoute(
-                            builder: (context) => const CoursesScreen(),
-                          ),
-                        );
-                      }),
+                          navigator.push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const CoursesScreen(),
+                            ),
+                          );
+                        },
+                      ),
                       navItem(
                         'Tâches',
                         'nav_tasks_active',
