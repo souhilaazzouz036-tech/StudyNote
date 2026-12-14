@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/course.dart';
 import '../models/note.dart';
+import '../services/note_service.dart';
 import 'courses_screen.dart';
 import 'tasks_screen.dart';
 import 'calendar_screen.dart';
@@ -25,71 +27,21 @@ class _NotesScreenState extends State<NotesScreen> {
   static const grey = Color(0xFF827D95);
   static const red = Color(0xFFDC2626);
 
-  static final List<Note> notes = [
-    Note(
-      id: '1',
-      title: 'Chapitre 1 — notions',
-      content:
-          'Un réseau informatique permet de connecter '
-          'plusieurs appareils afin de partager des '
-          'données et des ressources.',
-      course: 'Réseaux',
-      createdAt: DateTime(2026, 10, 1),
-    ),
-    Note(
-      id: '2',
-      title: 'Commandes Cisco',
-      content:
-          'enable : accéder au mode privilégié.\n\n'
-          'configure terminal : accéder au mode configuration.\n\n'
-          'show ip interface brief : afficher les interfaces IP.\n\n'
-          'show running-config : afficher la configuration actuelle.',
-      course: 'Réseaux',
-      createdAt: DateTime(2026, 10, 2),
-    ),
-    Note(
-      id: '3',
-      title: 'ACL — résumé',
-      content:
-          'Les listes de contrôle d’accès permettent '
-          'de filtrer le trafic réseau selon des règles '
-          'd’autorisation ou de refus.',
-      course: 'Réseaux',
-      createdAt: DateTime(2026, 10, 3),
-    ),
-    Note(
-      id: '4',
-      title: 'Requêtes SQL',
-      content:
-          'SELECT : sélectionner des données.\n\n'
-          'WHERE : filtrer les résultats.\n\n'
-          'JOIN : relier plusieurs tables.\n\n'
-          'GROUP BY : regrouper les résultats.',
-      course: 'Base de données',
-      createdAt: DateTime(2026, 10, 4),
-    ),
-    Note(
-      id: '5',
-      title: 'Commandes Linux',
-      content:
-          'ls : afficher les fichiers.\n\n'
-          'cd : changer de répertoire.\n\n'
-          'mkdir : créer un dossier.\n\n'
-          'pwd : afficher le répertoire actuel.',
-      course: 'Linux',
-      createdAt: DateTime(2026, 10, 5),
-    ),
-    Note(
-      id: '6',
-      title: 'Active Directory',
-      content:
-          'Active Directory permet de gérer les utilisateurs, '
-          'les ordinateurs, les groupes et les ressources '
-          'dans un environnement Windows Server.',
-      course: 'Windows Server',
-      createdAt: DateTime(2026, 10, 6),
-    ),
-  ];
+  final NoteService noteService = NoteService();
+
+  List<Note> notes = [];
+
+  String? pdfLink;
+
+  bool isLoading = true;
+  bool isSaving = false;
+  bool hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
 
   List<Note> get courseNotes {
     return notes.where((note) {
@@ -97,15 +49,85 @@ class _NotesScreenState extends State<NotesScreen> {
     }).toList();
   }
 
-  void showMessage(String message) {
+  Future<void> loadData() async {
+    setState(() {
+      isLoading = true;
+      hasError = false;
+    });
+
+    try {
+      final savedNotes = await noteService.loadNotes();
+
+      final savedLink = await noteService.loadPdfLink(
+        widget.course.name,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        notes = savedNotes;
+        pdfLink = savedLink;
+        isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+        hasError = true;
+      });
+    }
+  }
+
+  void showMessage(
+    String message, {
+    bool error = false,
+  }) {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: purple,
+        backgroundColor: error ? red : purple,
       ),
     );
+  }
+
+  Future<void> updateNotes(
+    List<Note> updatedNotes,
+    String message,
+  ) async {
+    if (isSaving) return;
+
+    final previousNotes = List<Note>.from(notes);
+
+    setState(() {
+      notes = updatedNotes;
+      isSaving = true;
+    });
+
+    try {
+      await noteService.saveNotes(updatedNotes);
+
+      showMessage(message);
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        notes = previousNotes;
+      });
+
+      showMessage(
+        'Impossible de sauvegarder les notes.',
+        error: true,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
   }
 
   Future<void> addNote() async {
@@ -119,11 +141,10 @@ class _NotesScreenState extends State<NotesScreen> {
     );
 
     if (newNote != null && mounted) {
-      setState(() {
-        notes.add(newNote);
-      });
-
-      showMessage('Note ajoutée avec succès !');
+      await updateNotes(
+        [...notes, newNote],
+        'Note ajoutée et sauvegardée !',
+      );
     }
   }
 
@@ -139,17 +160,16 @@ class _NotesScreenState extends State<NotesScreen> {
     );
 
     if (updatedNote != null && mounted) {
-      final index = notes.indexWhere(
-        (item) => item.id == updatedNote.id,
+      final updatedNotes = notes.map((item) {
+        return item.id == updatedNote.id
+            ? updatedNote
+            : item;
+      }).toList();
+
+      await updateNotes(
+        updatedNotes,
+        'Note modifiée et sauvegardée !',
       );
-
-      if (index == -1) return;
-
-      setState(() {
-        notes[index] = updatedNote;
-      });
-
-      showMessage('Note modifiée avec succès !');
     }
   }
 
@@ -195,13 +215,14 @@ class _NotesScreenState extends State<NotesScreen> {
     );
 
     if (confirmed == true && mounted) {
-      setState(() {
-        notes.removeWhere(
-          (item) => item.id == note.id,
-        );
-      });
+      final updatedNotes = notes.where((item) {
+        return item.id != note.id;
+      }).toList();
 
-      showMessage('Note supprimée avec succès !');
+      await updateNotes(
+        updatedNotes,
+        'Note supprimée avec succès !',
+      );
     }
   }
 
@@ -267,9 +288,295 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  void showResourceMessage() {
-    showMessage(
-      'Aucun document PDF associé pour le moment.',
+  bool isValidLink(String value) {
+    final uri = Uri.tryParse(value.trim());
+
+    return uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+  }
+
+  Future<void> editPdfLink() async {
+    final formKey = GlobalKey<FormState>();
+
+    String value = pdfLink ?? '';
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Ajouter un document PDF',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: dark,
+            ),
+          ),
+          content: SizedBox(
+            width: 340,
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.course.name,
+                    style: const TextStyle(
+                      color: purple,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Colle le lien vers ton document pédagogique.',
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    initialValue: value,
+                    keyboardType: TextInputType.url,
+                    decoration: InputDecoration(
+                      labelText: 'Lien du document',
+                      hintText: 'https://...',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onChanged: (text) {
+                      value = text;
+                    },
+                    validator: (text) {
+                      if (text == null || !isValidLink(text)) {
+                        return 'Veuillez saisir un lien valide.';
+                      }
+
+                      return null;
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Annuler'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(
+                    dialogContext,
+                    value.trim(),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: purple,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Enregistrer'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result == null || !mounted) return;
+
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      await noteService.savePdfLink(
+        widget.course.name,
+        result,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        pdfLink = result;
+      });
+
+      showMessage('Lien du document enregistré !');
+    } catch (error) {
+      showMessage(
+        'Impossible de sauvegarder le lien.',
+        error: true,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
+  }
+
+  Future<void> openPdf() async {
+    final link = pdfLink;
+
+    if (link == null || !isValidLink(link)) {
+      showMessage(
+        'Aucun document PDF associé.',
+        error: true,
+      );
+
+      return;
+    }
+
+    try {
+      final opened = await launchUrl(
+        Uri.parse(link),
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_blank',
+      );
+
+      if (!opened) {
+        showMessage(
+          'Impossible d’ouvrir le document.',
+          error: true,
+        );
+      }
+    } catch (error) {
+      showMessage(
+        'Impossible d’ouvrir le document.',
+        error: true,
+      );
+    }
+  }
+
+  Future<void> deletePdf() async {
+    setState(() {
+      isSaving = true;
+    });
+
+    try {
+      await noteService.deletePdfLink(
+        widget.course.name,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        pdfLink = null;
+      });
+
+      showMessage('Lien du document supprimé.');
+    } catch (error) {
+      showMessage(
+        'Impossible de supprimer le lien.',
+        error: true,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
+    }
+  }
+
+  void showPdfOptions() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'PDF du cours',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: dark,
+            ),
+          ),
+          content: SizedBox(
+            width: 320,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.course.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: purple,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (pdfLink == null)
+                  const Text(
+                    'Aucun document associé. '
+                    'Ajoute un lien vers ton PDF.',
+                  )
+                else
+                  SelectableText(
+                    pdfLink!,
+                    style: const TextStyle(color: grey),
+                  ),
+                const SizedBox(height: 18),
+                if (pdfLink != null)
+                  ListTile(
+                    leading: const Icon(
+                      Icons.picture_as_pdf,
+                      color: purple,
+                    ),
+                    title: const Text('Ouvrir le document'),
+                    onTap: () {
+                      openPdf();
+                    },
+                  ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.link,
+                    color: purple,
+                  ),
+                  title: Text(
+                    pdfLink == null
+                        ? 'Ajouter un lien'
+                        : 'Modifier le lien',
+                  ),
+                  onTap: () {
+                    Navigator.pop(dialogContext);
+                    editPdfLink();
+                  },
+                ),
+                if (pdfLink != null)
+                  ListTile(
+                    leading: const Icon(
+                      Icons.delete_outline,
+                      color: red,
+                    ),
+                    title: const Text('Supprimer le lien'),
+                    onTap: () {
+                      Navigator.pop(dialogContext);
+                      deletePdf();
+                    },
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Fermer'),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -330,7 +637,9 @@ class _NotesScreenState extends State<NotesScreen> {
               ),
             ),
             IconButton(
-              onPressed: () => editNote(note),
+              onPressed: isSaving
+                  ? null
+                  : () => editNote(note),
               tooltip: 'Modifier la note',
               icon: const Icon(
                 Icons.edit,
@@ -339,7 +648,9 @@ class _NotesScreenState extends State<NotesScreen> {
               ),
             ),
             IconButton(
-              onPressed: () => deleteNote(note),
+              onPressed: isSaving
+                  ? null
+                  : () => deleteNote(note),
               tooltip: 'Supprimer la note',
               icon: const Icon(
                 Icons.delete_outline,
@@ -395,6 +706,7 @@ class _NotesScreenState extends State<NotesScreen> {
     required String title,
     required String iconName,
     required VoidCallback onTap,
+    String? subtitle,
     bool highlighted = false,
   }) {
     return Material(
@@ -402,7 +714,7 @@ class _NotesScreenState extends State<NotesScreen> {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
+        onTap: isSaving ? null : onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 62),
           padding: const EdgeInsets.symmetric(
@@ -418,13 +730,29 @@ class _NotesScreenState extends State<NotesScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: highlighted ? Colors.white : dark,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: highlighted ? Colors.white : dark,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: grey,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -442,7 +770,7 @@ class _NotesScreenState extends State<NotesScreen> {
   }) {
     return Expanded(
       child: InkWell(
-        onTap: onTap,
+        onTap: isSaving ? null : onTap,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -525,46 +853,77 @@ class _NotesScreenState extends State<NotesScreen> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Text(
-                          '${courseNotes.length} note(s) disponible(s)',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: grey,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        if (courseNotes.isEmpty) ...[
-                          emptyNotes(),
-                          const SizedBox(height: 14),
-                        ],
-                        ...courseNotes.map(
-                          (note) => Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: 14,
+                        if (isLoading)
+                          const Center(
+                            child: CircularProgressIndicator(
+                              color: purple,
                             ),
-                            child: noteCard(note),
+                          )
+                        else if (hasError)
+                          Column(
+                            children: [
+                              const Text(
+                                'Impossible de charger les notes.',
+                              ),
+                              TextButton(
+                                onPressed: loadData,
+                                child: const Text('Réessayer'),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          Text(
+                            '${courseNotes.length} note(s) disponible(s)',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: grey,
+                            ),
                           ),
-                        ),
-                        resourceCard(
-                          title: 'PDF du cours',
-                          iconName: 'document',
-                          onTap: showResourceMessage,
-                        ),
-                        const SizedBox(height: 14),
-                        resourceCard(
-                          title: 'Ajouter une note',
-                          iconName: 'add',
-                          highlighted: true,
-                          onTap: addNote,
-                        ),
-                        const SizedBox(height: 14),
-                        resourceCard(
-                          title: 'Retour au cours',
-                          iconName: 'back',
-                          onTap: () {
-                            Navigator.pop(context);
-                          },
-                        ),
+                          const SizedBox(height: 14),
+                          if (courseNotes.isEmpty) ...[
+                            emptyNotes(),
+                            const SizedBox(height: 14),
+                          ],
+                          ...courseNotes.map(
+                            (note) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: 14,
+                              ),
+                              child: noteCard(note),
+                            ),
+                          ),
+                          resourceCard(
+                            title: 'PDF du cours',
+                            iconName: 'document',
+                            subtitle: pdfLink == null
+                                ? 'Ajouter un document'
+                                : 'Document disponible',
+                            onTap: showPdfOptions,
+                          ),
+                          const SizedBox(height: 14),
+                          resourceCard(
+                            title: 'Ajouter une note',
+                            iconName: 'add',
+                            highlighted: true,
+                            onTap: addNote,
+                          ),
+                          const SizedBox(height: 14),
+                          resourceCard(
+                            title: 'Retour au cours',
+                            iconName: 'back',
+                            onTap: () {
+                              Navigator.pop(context);
+                            },
+                          ),
+                          if (isSaving) ...[
+                            const SizedBox(height: 14),
+                            const Center(
+                              child: CircularProgressIndicator(
+                                color: purple,
+                              ),
+                            ),
+                          ],
+                        ],
                       ],
                     ),
                   ),
