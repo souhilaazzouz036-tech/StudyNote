@@ -1,8 +1,17 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/task.dart';
 
-class TaskService {
+class TaskService extends ChangeNotifier {
+  static final TaskService _instance = TaskService._internal();
+
+  factory TaskService() {
+    return _instance;
+  }
+
+  TaskService._internal();
+
   static const String storageKey = 'studynote_tasks';
 
   final SharedPreferencesAsync preferences =
@@ -14,6 +23,8 @@ class TaskService {
     );
 
     await preferences.setString(storageKey, data);
+
+    notifyListeners();
   }
 
   Future<List<Task>> loadTasks() async {
@@ -42,7 +53,12 @@ class TaskService {
         ),
       ];
 
-      await saveTasks(initialTasks);
+      await preferences.setString(
+        storageKey,
+        jsonEncode(
+          initialTasks.map((task) => task.toJson()).toList(),
+        ),
+      );
 
       return initialTasks;
     }

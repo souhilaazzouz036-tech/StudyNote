@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import '../models/course.dart';
 import 'course_detail_screen.dart';
 import 'tasks_screen.dart';
+import 'calendar_screen.dart';
 
 class CoursesScreen extends StatelessWidget {
   const CoursesScreen({super.key});
@@ -40,6 +40,10 @@ class CoursesScreen extends StatelessWidget {
             return const TasksScreen();
           }
 
+          if (title == 'Calendrier') {
+            return const CalendarScreen();
+          }
+
           return Scaffold(
             appBar: AppBar(title: Text(title)),
             body: Center(child: Text(title)),
@@ -59,7 +63,9 @@ class CoursesScreen extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => CourseDetailScreen(course: course),
+              builder: (context) => CourseDetailScreen(
+                course: course,
+              ),
             ),
           );
         },
@@ -108,7 +114,11 @@ class CoursesScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SvgPicture.asset('assets/icons/arrow.svg', width: 16, height: 16),
+              SvgPicture.asset(
+                'assets/icons/arrow.svg',
+                width: 16,
+                height: 16,
+              ),
             ],
           ),
         ),
@@ -138,7 +148,9 @@ class CoursesScreen extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                fontWeight: selected
+                    ? FontWeight.bold
+                    : FontWeight.normal,
                 color: selected
                     ? const Color(0xFF7050D2)
                     : const Color(0xFF827D95),
@@ -207,7 +219,9 @@ class CoursesScreen extends StatelessWidget {
                         const SizedBox(height: 14),
                         ...courses.map(
                           (course) => Padding(
-                            padding: const EdgeInsets.only(bottom: 14),
+                            padding: const EdgeInsets.only(
+                              bottom: 14,
+                            ),
                             child: courseCard(context, course),
                           ),
                         ),
@@ -217,7 +231,9 @@ class CoursesScreen extends StatelessWidget {
                 ),
                 Container(
                   height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),

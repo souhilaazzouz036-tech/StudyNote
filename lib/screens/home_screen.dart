@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import '../widgets/study_card.dart';
 import 'courses_screen.dart';
 import 'tasks_screen.dart';
+import 'calendar_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -19,6 +19,10 @@ class HomeScreen extends StatelessWidget {
 
           if (title == 'Tâches') {
             return const TasksScreen();
+          }
+
+          if (title == 'Calendrier') {
+            return const CalendarScreen();
           }
 
           return Scaffold(
@@ -57,7 +61,9 @@ class HomeScreen extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                fontWeight: selected
+                    ? FontWeight.bold
+                    : FontWeight.normal,
                 color: selected
                     ? const Color(0xFF7050D2)
                     : const Color(0xFF827D95),
@@ -141,21 +147,30 @@ class HomeScreen extends StatelessWidget {
                           title: 'Mes cours',
                           subtitle: 'Voir mes matières',
                           iconName: 'courses',
-                          onTap: () => openPage(context, 'Mes cours'),
+                          onTap: () => openPage(
+                            context,
+                            'Mes cours',
+                          ),
                         ),
                         const SizedBox(height: 10),
                         StudyCard(
                           title: 'Tâches à faire',
-                          subtitle: '3 travaux à organiser',
+                          subtitle: 'Organiser mes travaux',
                           iconName: 'tasks',
-                          onTap: () => openPage(context, 'Tâches'),
+                          onTap: () => openPage(
+                            context,
+                            'Tâches',
+                          ),
                         ),
                         const SizedBox(height: 10),
                         StudyCard(
                           title: 'Calendrier',
                           subtitle: 'Mes dates importantes',
                           iconName: 'calendar',
-                          onTap: () => openPage(context, 'Calendrier'),
+                          onTap: () => openPage(
+                            context,
+                            'Calendrier',
+                          ),
                         ),
                         const SizedBox(height: 10),
                         StudyCard(
@@ -163,7 +178,10 @@ class HomeScreen extends StatelessWidget {
                           subtitle: 'Une session de 25 minutes',
                           iconName: 'focus',
                           highlighted: true,
-                          onTap: () => openPage(context, 'Mode concentration'),
+                          onTap: () => openPage(
+                            context,
+                            'Mode concentration',
+                          ),
                         ),
                       ],
                     ),
@@ -171,7 +189,9 @@ class HomeScreen extends StatelessWidget {
                 ),
                 Container(
                   height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
@@ -185,9 +205,24 @@ class HomeScreen extends StatelessWidget {
                         'Accueil',
                         selected: true,
                       ),
-                      navItem(context, 'Cours', 'nav_courses', 'Mes cours'),
-                      navItem(context, 'Tâches', 'nav_tasks', 'Tâches'),
-                      navItem(context, 'Calend.', 'nav_calendar', 'Calendrier'),
+                      navItem(
+                        context,
+                        'Cours',
+                        'nav_courses',
+                        'Mes cours',
+                      ),
+                      navItem(
+                        context,
+                        'Tâches',
+                        'nav_tasks',
+                        'Tâches',
+                      ),
+                      navItem(
+                        context,
+                        'Calend.',
+                        'nav_calendar',
+                        'Calendrier',
+                      ),
                     ],
                   ),
                 ),

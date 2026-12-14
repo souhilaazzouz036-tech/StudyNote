@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import '../models/course.dart';
 import 'tasks_screen.dart';
+import 'calendar_screen.dart';
 
 class CourseDetailScreen extends StatelessWidget {
   final Course course;
 
-  const CourseDetailScreen({super.key, required this.course});
+  const CourseDetailScreen({
+    super.key,
+    required this.course,
+  });
 
   void openPage(BuildContext context, String title) {
     Navigator.push(
@@ -16,6 +19,10 @@ class CourseDetailScreen extends StatelessWidget {
         builder: (context) {
           if (title == 'Tâches') {
             return const TasksScreen();
+          }
+
+          if (title == 'Calendrier') {
+            return const CalendarScreen();
           }
 
           return Scaffold(
@@ -41,7 +48,10 @@ class CourseDetailScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: Container(
           height: subtitle == null ? 62 : 78,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 10,
+          ),
           child: Row(
             children: [
               SvgPicture.asset(
@@ -105,7 +115,9 @@ class CourseDetailScreen extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                fontWeight: selected
+                    ? FontWeight.bold
+                    : FontWeight.normal,
                 color: selected
                     ? const Color(0xFF7050D2)
                     : const Color(0xFF827D95),
@@ -179,28 +191,40 @@ class CourseDetailScreen extends StatelessWidget {
                           title: 'Résumé du cours',
                           subtitle: 'Les notions essentielles',
                           iconName: 'document',
-                          onTap: () => openPage(context, 'Notes et ressources'),
+                          onTap: () => openPage(
+                            context,
+                            'Notes et ressources',
+                          ),
                         ),
                         const SizedBox(height: 14),
                         detailCard(
                           title: 'Documents / PDF',
                           subtitle: 'Mes supports de cours',
                           iconName: 'document',
-                          onTap: () => openPage(context, 'Notes et ressources'),
+                          onTap: () => openPage(
+                            context,
+                            'Notes et ressources',
+                          ),
                         ),
                         const SizedBox(height: 14),
                         detailCard(
                           title: 'Mes notes',
                           subtitle: 'Retrouver mes ressources',
                           iconName: 'note',
-                          onTap: () => openPage(context, 'Notes et ressources'),
+                          onTap: () => openPage(
+                            context,
+                            'Notes et ressources',
+                          ),
                         ),
                         const SizedBox(height: 14),
                         detailCard(
                           title: 'Prochain travail',
                           subtitle: 'Préparer le laboratoire',
                           iconName: 'document',
-                          onTap: () => openPage(context, 'Tâches'),
+                          onTap: () => openPage(
+                            context,
+                            'Tâches',
+                          ),
                         ),
                         const SizedBox(height: 14),
                         detailCard(
@@ -214,7 +238,9 @@ class CourseDetailScreen extends StatelessWidget {
                 ),
                 Container(
                   height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),

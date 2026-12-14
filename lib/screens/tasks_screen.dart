@@ -4,6 +4,7 @@ import '../models/task.dart';
 import '../services/task_service.dart';
 import 'courses_screen.dart';
 import 'task_form_screen.dart';
+import 'calendar_screen.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -16,6 +17,7 @@ class _TasksScreenState extends State<TasksScreen> {
   final TaskService taskService = TaskService();
 
   List<Task> tasks = [];
+
   bool isLoading = true;
   bool isSaving = false;
   bool hasError = false;
@@ -210,14 +212,14 @@ class _TasksScreenState extends State<TasksScreen> {
     }
   }
 
-  void openPage(BuildContext context, String title) {
-    Navigator.push(
-      context,
+  void openCalendar() {
+    final navigator = Navigator.of(context);
+
+    navigator.popUntil((route) => route.isFirst);
+
+    navigator.push(
       MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: Text(title)),
-          body: Center(child: Text(title)),
-        ),
+        builder: (context) => const CalendarScreen(),
       ),
     );
   }
@@ -583,7 +585,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       navItem(
                         'Calend.',
                         'nav_calendar',
-                        () => openPage(context, 'Calendrier'),
+                        openCalendar,
                       ),
                     ],
                   ),
