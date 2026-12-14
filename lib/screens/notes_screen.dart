@@ -5,6 +5,7 @@ import '../models/note.dart';
 import 'courses_screen.dart';
 import 'tasks_screen.dart';
 import 'calendar_screen.dart';
+import 'note_form_screen.dart';
 
 class NotesScreen extends StatefulWidget {
   final Course course;
@@ -95,6 +96,30 @@ class _NotesScreenState extends State<NotesScreen> {
     }).toList();
   }
 
+  Future<void> addNote() async {
+    final newNote = await Navigator.push<Note>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => NoteFormScreen(
+          course: widget.course,
+        ),
+      ),
+    );
+
+    if (newNote != null && mounted) {
+      setState(() {
+        notes.add(newNote);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Note ajoutée avec succès !'),
+          backgroundColor: purple,
+        ),
+      );
+    }
+  }
+
   void showNote(Note note) {
     showDialog<void>(
       context: context,
@@ -121,6 +146,16 @@ class _NotesScreenState extends State<NotesScreen> {
                   style: const TextStyle(
                     color: purple,
                     fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Créée le ${note.createdAt.day}/'
+                  '${note.createdAt.month}/'
+                  '${note.createdAt.year}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: grey,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -158,15 +193,6 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  void addNote() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Formulaire à venir'),
-        backgroundColor: purple,
-      ),
-    );
-  }
-
   void navigateTo(Widget screen) {
     final navigator = Navigator.of(context);
 
@@ -192,9 +218,7 @@ class _NotesScreenState extends State<NotesScreen> {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(
-            minHeight: 62,
-          ),
+          constraints: const BoxConstraints(minHeight: 62),
           padding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 10,
@@ -213,9 +237,7 @@ class _NotesScreenState extends State<NotesScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: highlighted
-                        ? Colors.white
-                        : dark,
+                    color: highlighted ? Colors.white : dark,
                   ),
                 ),
               ),
@@ -267,17 +289,14 @@ class _NotesScreenState extends State<NotesScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 390,
-            ),
+            constraints: const BoxConstraints(maxWidth: 390),
             child: Column(
               children: [
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(
                           height: 34,
@@ -319,17 +338,21 @@ class _NotesScreenState extends State<NotesScreen> {
                             color: Color(0xFF6852C7),
                           ),
                         ),
+                        const SizedBox(height: 10),
+                        Text(
+                          '${courseNotes.length} note(s) disponible(s)',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: grey,
+                          ),
+                        ),
                         const SizedBox(height: 14),
                         if (courseNotes.isEmpty)
                           const Padding(
-                            padding: EdgeInsets.only(
-                              bottom: 14,
-                            ),
+                            padding: EdgeInsets.only(bottom: 14),
                             child: Text(
                               'Aucune note pour cette matière.',
-                              style: TextStyle(
-                                color: grey,
-                              ),
+                              style: TextStyle(color: grey),
                             ),
                           ),
                         ...courseNotes.map(
@@ -375,8 +398,7 @@ class _NotesScreenState extends State<NotesScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius:
-                        BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: Row(
                     children: [
