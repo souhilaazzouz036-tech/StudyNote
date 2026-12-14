@@ -4,6 +4,7 @@ import '../widgets/study_card.dart';
 import 'courses_screen.dart';
 import 'tasks_screen.dart';
 import 'calendar_screen.dart';
+import 'focus_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -23,6 +24,10 @@ class HomeScreen extends StatelessWidget {
 
           if (title == 'Calendrier') {
             return const CalendarScreen();
+          }
+
+          if (title == 'Mode concentration') {
+            return const FocusScreen();
           }
 
           return Scaffold(
@@ -82,14 +87,17 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
+            constraints: const BoxConstraints(
+              maxWidth: 390,
+            ),
             child: Column(
               children: [
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(24),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
                       children: [
                         SizedBox(
                           height: 34,
@@ -105,8 +113,10 @@ class HomeScreen extends StatelessWidget {
                                 'StudyNote',
                                 style: TextStyle(
                                   fontSize: 23,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF19162C),
+                                  fontWeight:
+                                      FontWeight.bold,
+                                  color:
+                                      Color(0xFF19162C),
                                 ),
                               ),
                             ],
@@ -134,7 +144,8 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius:
+                              BorderRadius.circular(18),
                           child: Image.asset(
                             'assets/images/study.png',
                             height: 158,
@@ -155,7 +166,8 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         StudyCard(
                           title: 'Tâches à faire',
-                          subtitle: 'Organiser mes travaux',
+                          subtitle:
+                              'Organiser mes travaux',
                           iconName: 'tasks',
                           onTap: () => openPage(
                             context,
@@ -165,7 +177,8 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         StudyCard(
                           title: 'Calendrier',
-                          subtitle: 'Mes dates importantes',
+                          subtitle:
+                              'Mes dates importantes',
                           iconName: 'calendar',
                           onTap: () => openPage(
                             context,
@@ -175,7 +188,8 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         StudyCard(
                           title: 'Concentration',
-                          subtitle: 'Une session de 25 minutes',
+                          subtitle:
+                              'Une session de 25 minutes',
                           iconName: 'focus',
                           highlighted: true,
                           onTap: () => openPage(
@@ -194,7 +208,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius:
+                        BorderRadius.circular(18),
                   ),
                   child: Row(
                     children: [
